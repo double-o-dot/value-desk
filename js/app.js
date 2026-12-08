@@ -87,7 +87,7 @@ function renderWatch() {
       <td class="n hide-sm">${pct(w.mos, 0)}</td>
       <td class="n">${money(w.buy)}</td>
       <td class="hide-sm">${gauge(w)}</td>
-      <td class="n"><span class="pct ${cls}">${isFinite(g) ? (g <= 0 ? pct(-g) + ' 아래' : pct(g) + ' 위') : '–'}</span></td>
+      <td class="n hide-sm"><span class="pct ${cls}">${isFinite(g) ? (g <= 0 ? pct(-g) + ' 아래' : pct(g) + ' 위') : '–'}</span></td>
       <td>${w.status ? `<span class="chip ${statusClass(w.status)}">${esc(w.status)}</span>` : ''}</td>
       <td class="hide-sm muted">${esc(w.updated)}</td></tr>`;
   }).join('');
@@ -102,7 +102,7 @@ function renderWatch() {
     </div>
     <div class="card"><div class="tbl-wrap"><table>
       <thead><tr><th>Stock</th><th class="n">Price</th><th class="n hide-sm">Fair value</th><th class="n hide-sm">MoS</th><th class="n">Buy price</th>
-      <th class="hide-sm">Price vs buy · fair</th><th class="n">Distance</th><th>Status</th><th class="hide-sm">Updated</th></tr></thead>
+      <th class="hide-sm">Price vs buy · fair</th><th class="n hide-sm">Distance</th><th>Status</th><th class="hide-sm">Updated</th></tr></thead>
       <tbody>${rows || `<tr><td colspan="9" class="empty">${ART.empty}No stocks yet. Add one, or send a fair value from the DCF screen.</td></tr>`}</tbody>
     </table></div></div>
     <p class="foot">Buy price = fair value × (1 − margin of safety). Prices come from GOOGLEFINANCE and can lag up to 20 minutes. Gauge: dotted zone = buy zone, solid tick = buy price, dashed tick = fair value, dot = today.</p>`;
