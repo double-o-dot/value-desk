@@ -203,7 +203,7 @@ function renderDcf() {
     `<button class="btn primary sm" data-act="send">Send fair value to Watchlist</button>`, 'dcf') + `
     <div class="dcf">
       <form class="card pad inputs" autocomplete="off">
-        <datalist id="tickers">${data.watchlist.map(w => `<option value="${esc(w.ticker)}">`).join('')}${Object.keys(st.byTicker).map(t => `<option value="${esc(t)}">`).join('')}</datalist>
+        <datalist id="tickers">${[...new Set([...data.watchlist.map(w => w.ticker), ...Object.keys(st.byTicker)])].map(t => `<option value="${esc(t)}">`).join('')}</datalist>
         <fieldset class="fs"><legend>Company</legend><div class="grid2">${FIELDS.company.map(f => field(f, v)).join('')}</div></fieldset>
         <fieldset class="fs"><legend>Model</legend>
           <div class="row" style="margin-bottom:10px">${seg('path', [['fade', 'Fading growth'], ['const', 'Constant growth']], v.path)}</div>
