@@ -8,7 +8,7 @@
   --ink-2: #4b473f;
   --faint: #8a8475;
   --rule: rgba(28, 27, 25, .22);
-  --hl: #fff3b0; /* highlighter band for hover and focus; halftone dots never sit behind text */
+  --hl: #fff3b0; /* the one hover and focus treatment: every :hover rule uses it, halftone dots never (qa/run.py hover_rules) */
   --dots: radial-gradient(circle, var(--ink) .95px, transparent 1.35px);
   --dots-lite: radial-gradient(circle, var(--ink) .7px, transparent 1.1px);
   --hand: "Gaegu", "Nanum Pen Script", "Comic Sans MS", cursive;
@@ -35,7 +35,7 @@ a { color: var(--ink); text-decoration-thickness: 1.5px; text-underline-offset: 
 .rail .logo img { width: 42px; height: 42px; display: block; }
 .rail nav { display: flex; flex-direction: column; gap: 8px; flex: 1; }
 .rail a[data-route] { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; color: var(--ink); position: relative; }
-.rail a[data-route]:hover { background-image: var(--dots-lite); background-size: 5px 5px; }
+.rail a[data-route]:hover { background: var(--hl); }
 .rail a[data-route].on { background: var(--ink); color: var(--paper); }
 .rail svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
@@ -57,7 +57,7 @@ main { padding: 26px 36px 72px; max-width: 1260px; width: 100%; min-width: 0; ou
   text-decoration: none; white-space: nowrap; position: relative; transition: transform .08s;
 }
 .btn::before { content: ""; position: absolute; inset: 0; border: 2px solid var(--ink); border-radius: inherit; filter: url(#wobble); pointer-events: none; }
-.btn:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--ink); }
+.btn:hover { background: var(--hl); transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--ink); }
 .btn:active { transform: none; box-shadow: none; }
 .btn.primary { background: var(--ink); color: var(--paper); }
 .btn.danger::before { border-style: dashed; }
@@ -203,7 +203,7 @@ input[readonly] { border-bottom-style: dashed; color: var(--ink-2); }
 .hist li { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1.5px dashed var(--rule); font-size: 17px; cursor: pointer; }
 .hist li:last-child { border-bottom: 0; }
 .hist button { flex: 1; display: flex; justify-content: space-between; font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
-.hist button:hover { text-decoration: underline; }
+.hist button:hover { background: var(--hl); }
 .hist li span:last-child { font-family: var(--mono); font-size: 14px; }
 
 /* Tool map */
