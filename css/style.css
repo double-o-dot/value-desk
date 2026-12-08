@@ -63,6 +63,10 @@ main { padding: 26px 36px 72px; max-width: 1260px; width: 100%; min-width: 0; ou
 .btn:disabled { opacity: .45; cursor: default; }
 .btn.sm { font-size: 16px; padding: 3px 12px 4px; }
 
+/* Keyboard focus: a solid ink ring. Segments draw it inside, in their text colour, because .seg clips overflow. */
+a:focus-visible, button:focus-visible, input[type=checkbox]:focus-visible { outline: 2.5px solid var(--ink); outline-offset: 3px; }
+.seg button:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+
 /* Cards: the wobbly outline is a filtered pseudo-element, so text stays crisp */
 .card { background: var(--paper-2); border-radius: var(--r); position: relative; }
 .card::before { content: ""; position: absolute; inset: 0; border: 2px solid var(--ink); border-radius: inherit; filter: url(#wobble); pointer-events: none; z-index: 2; }
@@ -126,7 +130,7 @@ input, select, textarea {
 input[type=number] { font-size: 15px; }
 textarea { border: 2px solid var(--ink); border-radius: 10px 14px 9px 13px; padding: 6px 9px; resize: vertical; min-height: 64px; background: var(--paper); }
 /* Focus: a pale highlighter band under the text plus a thicker rule, so typed text stays readable */
-input:focus, select:focus, textarea:focus { outline: none; background: #fff3b0; border-bottom-width: 3px; padding-bottom: 2px; }
+input:not([type=checkbox]):focus, select:focus, textarea:focus { outline: none; background: #fff3b0; border-bottom-width: 3px; padding-bottom: 2px; }
 textarea:focus { border-width: 2.6px; }
 input[readonly]:focus { background: transparent; border-bottom-width: 2px; padding-bottom: 3px; }
 input[readonly] { border-bottom-style: dashed; color: var(--ink-2); }
