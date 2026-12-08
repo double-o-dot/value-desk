@@ -499,7 +499,7 @@ function renderSettings() {
     e.preventDefault();
     const fd = Object.fromEntries(new FormData(form));
     const url = fd.url.trim(), token = fd.token.trim();
-    if (!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(url)) { toast('URL should look like https://script.google.com/macros/s/…/exec'); return; }
+    if (!/^https:\/\/script\.google\.com\/(macros|a\/macros\/[^/]+)\/s\/[^/]+\/exec$/.test(url)) { toast('URL should look like https://script.google.com/macros/s/…/exec'); return; }
     const submit = $('.btn.primary', form);
     submit.disabled = true;
     try {

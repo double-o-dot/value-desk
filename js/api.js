@@ -31,7 +31,9 @@ function demoData() {
 async function post(url, token, payload) {
   const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ ...payload, token }), redirect: 'follow' });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const j = await res.json();
+  const text = await res.text();
+  let j;
+  try { j = JSON.parse(text); } catch { throw new Error('The web app did not reply with JSON. Deploy it with access set to Anyone.'); }
   if (!j.ok) throw new Error(j.error || 'API error');
   return j.data;
 }
