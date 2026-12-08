@@ -91,7 +91,9 @@ function renderWatch() {
       <td>${w.status ? `<span class="chip ${statusClass(w.status)}">${esc(w.status)}</span>` : ''}</td>
       <td class="hide-sm muted">${esc(w.updated)}</td></tr>`;
   }).join('');
-  view.innerHTML = head('Watchlist', 'Fair value, margin of safety and buy price for each stock you follow.', '<button class="btn primary sm" data-act="add">Add stock</button>', 'watch') + `
+  const sheet = api.settings.get().sheet;
+  const open = sheet && /^https:\/\/docs\.google\.com\//.test(sheet) ? `<a class="btn sm" href="${esc(sheet)}" target="_blank" rel="noopener">Open sheet</a>` : '';
+  view.innerHTML = head('Watchlist', 'Fair value, margin of safety and buy price for each stock you follow.', open + '<button class="btn primary sm" data-act="add">Add stock</button>', 'watch') + `
     <div class="tiles">
       <div class="card tile"><span>Tracked</span><b>${ws.length}</b></div>
       <div class="card tile ${cnt('매수 구간') ? 'solid' : ''}"><span>In buy zone</span><b>${cnt('매수 구간')}</b><small>price ≤ buy</small></div>
@@ -532,15 +534,14 @@ function render() {
   if (!data) return;
   $$('.rail a[data-route]').forEach(a => a.classList.toggle('on', a.dataset.route === route));
   (ROUTES[route] || renderWatch)();
-  const r = $('[data-act=refresh]', view);
-  if (r) r.onclick = () => refresh();
-  const add = $('[data-act=add]', view);
-  if (add) add.onclick = () => editWatch('');
-  const s = api.settings.get();
-  if (route === 'watch' && s.sheet && /^https:\/\/docs\.google\.com\//.test(s.sheet)) {
-    $('.head .actions', view).insertAdjacentHTML('afterbegin', `<a class="btn sm" href="${esc(s.sheet)}" target="_blank" rel="noopener">Open sheet</a>`);
-  }
 }
+
+// Screens re-render themselves, so header buttons are handled here instead of bound per render.
+view.addEventListener('click', e => {
+  const act = e.target.closest('[data-act]')?.dataset.act;
+  if (act === 'refresh') refresh();
+  else if (act === 'add') editWatch('');
+});
 
 window.addEventListener('hashchange', () => {
   route = location.hash.slice(1) || 'watch';
