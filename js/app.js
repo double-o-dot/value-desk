@@ -466,7 +466,8 @@ function renderSettings() {
     <div class="card pad" style="max-width:640px">
       <form id="set-form" class="body" style="display:grid;gap:12px" autocomplete="off">
         <label class="f">Apps Script web app URL<input name="url" value="${esc(s.url)}" placeholder="https://script.google.com/macros/s/…/exec"></label>
-        <label class="f">Token <span class="hint">the TOKEN value in Script Properties</span><input name="token" type="password" value="${esc(s.token)}"></label>
+        <label class="f">Token <span class="hint">the TOKEN value in Script Properties</span>
+          <div class="row" style="flex-wrap:nowrap"><input name="token" type="password" value="${esc(s.token)}"><button type="button" class="btn" data-act="gen" title="Make a random token and copy it">Generate</button></div></label>
         <label class="f">Sheet link <span class="hint">optional, shown on the Watchlist</span><input name="sheet" value="${esc(s.sheet || '')}" placeholder="https://docs.google.com/spreadsheets/d/…"></label>
         <div class="row"><button class="btn primary">Test and save</button>
           ${s.url ? '<button type="button" class="btn danger" data-act="disconnect">Disconnect</button>' : ''}
@@ -475,7 +476,7 @@ function renderSettings() {
       <div class="note-box mt">The URL and token stay in this browser only (localStorage). They are never committed to the repository. Anyone with both can read and write the sheet, so do not share them.</div>
       <ol class="steps mt">
         <li>Open the sheet → Extensions → Apps Script, paste <code>apps-script/Code.gs</code>.</li>
-        <li>Project Settings → Script Properties → add <code>TOKEN</code> with a long random value.</li>
+        <li>Press Generate here, then in Project Settings → Script Properties add <code>TOKEN</code> and paste the value.</li>
         <li>Deploy → New deployment → Web app. Execute as: Me. Who has access: Anyone.</li>
         <li>Paste the /exec URL and the token here.</li>
       </ol>
@@ -494,6 +495,15 @@ function renderSettings() {
       toast('Connected to the sheet');
       location.hash = '#watch';
     } catch (err) { toast('Connection failed: ' + err.message); }
+  };
+  // Random 48-character token made in this browser; copied so it can be pasted into Script Properties.
+  $('[data-act=gen]').onclick = async () => {
+    const t = [...crypto.getRandomValues(new Uint8Array(24))].map(b => b.toString(16).padStart(2, '0')).join('');
+    const inp = $('[name=token]', form);
+    inp.value = t;
+    inp.type = 'text';
+    try { await navigator.clipboard.writeText(t); toast('Token copied. Paste it as TOKEN in Script Properties, then Test and save.'); }
+    catch { inp.select(); toast('Token made. Copy it (Cmd+C) and paste it as TOKEN in Script Properties.'); }
   };
   const dc = $('[data-act=disconnect]');
   if (dc) dc.onclick = async () => { api.settings.clear(); await refresh(true); toast('Disconnected. Showing demo data.'); };
