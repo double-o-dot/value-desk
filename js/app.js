@@ -165,7 +165,6 @@ function openDcf(ticker) {
   const w = data.watchlist.find(x => x.ticker === ticker);
   const saved = st.byTicker[ticker];
   const cur = saved || { ...DEFAULTS, ticker, price: '', shares: '', rev0: '', ni0: '', fcf0: '', cash: 0 };
-  if (w && isFinite(num(w.price))) cur.price = num(w.price);
   if (!saved && w && isFinite(num(w.mos))) cur.mos = Math.round(num(w.mos) * 100);
   st.byTicker[ticker] = cur;
   st.current = ticker;
@@ -198,6 +197,8 @@ function seg(name, opts, val) {
 function renderDcf() {
   const st = dcfStore.get();
   const v = st.byTicker[st.current] || { ...DEFAULTS };
+  const w = data.watchlist.find(x => x.ticker === st.current);
+  if (w && isFinite(num(w.price))) v.price = num(w.price);
   view.innerHTML = head('DCF', 'Read the growth priced in today, then value the stock on your own growth view.',
     `<button class="btn primary sm" data-act="send">Send fair value to Watchlist</button>`, 'dcf') + `
     <div class="dcf">
