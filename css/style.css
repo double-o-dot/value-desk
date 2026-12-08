@@ -217,13 +217,14 @@ input[readonly] { border-bottom-style: dashed; color: var(--ink-2); }
 .tool .lk a { font-size: 17px; font-weight: 700; }
 
 /* Dialog, toast, misc */
-dialog { border: 0; padding: 0; width: min(580px, calc(100vw - 32px)); background: var(--paper-2); color: var(--ink); border-radius: var(--r); overflow: visible; box-shadow: 6px 6px 0 var(--ink); }
+dialog { border: 0; padding: 0; width: min(580px, calc(100vw - 32px)); background: var(--paper-2); color: var(--ink); border-radius: var(--r); overflow: visible; max-height: calc(100dvh - 32px); box-shadow: 6px 6px 0 var(--ink); }
 dialog::before { content: ""; position: absolute; inset: 0; border: 2.4px solid var(--ink); border-radius: inherit; filter: url(#wobble); pointer-events: none; }
 dialog::backdrop { background-color: rgba(251, 243, 209, .72); background-image: radial-gradient(circle, rgba(28,27,25,.55) .8px, transparent 1.2px); background-size: 9px 9px; }
+dialog form { max-height: inherit; display: flex; flex-direction: column; }
 dialog header { padding: 20px 22px 0; }
 dialog header h2 { margin: 0; font-size: 30px; line-height: 1.05; }
 dialog header p { margin: 4px 0 0; color: var(--ink-2); font-size: 16px; }
-dialog .body { padding: 16px 22px; display: grid; gap: 14px; }
+dialog .body { padding: 16px 22px; display: grid; gap: 14px; overflow-y: auto; }
 dialog footer { padding: 10px 22px 20px; display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
 #toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--ink); color: var(--paper); padding: 6px 18px 8px; border-radius: 999px; font-size: 17px; opacity: 0; pointer-events: none; transition: .2s; z-index: 10; }
 #toast.show { opacity: 1; transform: translateX(-50%); }
