@@ -129,7 +129,7 @@ function editWatch(ticker) {
   $('[data-act=close]', dlg).onclick = () => dlg.close();
   const del = $('[data-act=del]', dlg);
   if (del) del.onclick = async () => {
-    if (del.dataset.armed) { dlg.close(); await mutate('deleteWatch', { ticker: w.ticker }, w.ticker + ' removed'); return; }
+    if (del.dataset.armed) { if (await mutate('deleteWatch', { ticker: w.ticker }, w.ticker + ' removed')) dlg.close(); return; }
     del.dataset.armed = '1'; del.textContent = 'Click again to delete';
   };
   const toDcf = $('[data-act=dcf]', dlg);
@@ -140,8 +140,7 @@ function editWatch(ticker) {
     const t = fd.ticker.trim().toUpperCase();
     if (!t) return;
     const item = { ...fd, ticker: t, symbol: fd.symbol.trim() || t, fair: num(fd.fair), mos: num(fd.mos) / 100 };
-    dlg.close();
-    await mutate('upsertWatch', { item }, t + ' saved');
+    if (await mutate('upsertWatch', { item }, t + ' saved')) dlg.close();
   };
 }
 
