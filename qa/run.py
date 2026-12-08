@@ -828,12 +828,69 @@ def kst_dates(browser):
     s.close()
 
 
+DOTS_BEHIND_TEXT = r"""
+() => {
+  // Text whose own box, any ancestor's background, or an overlapping ancestor pseudo-element carries halftone dots.
+  const dotted = cs => cs.backgroundImage.includes('radial-gradient');
+  const hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+  const pseudoRect = (el, which) => {
+    const cs = getComputedStyle(el, which);
+    if (cs.content === 'none' || !dotted(cs) || cs.position !== 'absolute') return null;
+    const r = el.getBoundingClientRect(), px = v => (v === 'auto' ? null : parseFloat(v));
+    const w = px(cs.width), h = px(cs.height);
+    const left = px(cs.left) !== null ? r.left + px(cs.left) : r.right - px(cs.right) - w;
+    const top = px(cs.top) !== null ? r.top + px(cs.top) : r.bottom - px(cs.bottom) - h;
+    return { left, top, right: left + w, bottom: top + h };
+  };
+  const out = [];
+  const walker = document.createTreeWalker(document.querySelector('#view').parentNode, NodeFilter.SHOW_TEXT);
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    if (!n.textContent.trim()) continue;
+    const range = document.createRange(); range.selectNodeContents(n);
+    const tr = range.getBoundingClientRect();
+    if (!tr.width || !tr.height) continue;
+    for (let el = n.parentElement; el && el !== document.body; el = el.parentElement) {
+      const reason = dotted(getComputedStyle(el)) ? 'background'
+        : ['::before', '::after'].map(w => pseudoRect(el, w)).some(pr => pr && hit(pr, tr)) ? 'pseudo' : '';
+      if (reason) { out.push(`${n.textContent.trim().slice(0, 18)} <${el.className || el.tagName}> ${reason}`); break; }
+    }
+  }
+  return [...new Set(out)];
+}"""
+
+
+def no_dots_behind_text(browser):
+    for vp_name, vp in [('desktop', DESKTOP), ('mobile', MOBILE)]:
+        s = Session(browser, f'dots behind text ({vp_name})', viewport=vp)
+        p = s.page
+        for r in ROUTES:
+            s.go(r)
+            bad = p.evaluate(DOTS_BEHIND_TEXT)
+            check(f'{vp_name} #{r}: no halftone dots behind text', not bad, '; '.join(bad[:4]))
+        if vp_name == 'desktop':
+            s.go('watch')
+            p.hover('tr[data-t=ADBE] td.n')
+            bad = p.evaluate(DOTS_BEHIND_TEXT)
+            check('hovered watchlist row: no halftone dots behind text', not bad, '; '.join(bad[:4]) + f" ({shot(p, 'hover-row')})")
+            open_row(p, 'BE')
+            p.hover('#dlg [data-act=del]')
+            bad = p.evaluate(DOTS_BEHIND_TEXT)
+            check('dialog Delete button: no halftone dots behind text', not bad, '; '.join(bad[:4]))
+            p.keyboard.press('Escape')
+            s.go('check')
+            p.hover('.q[data-no="1"] .opt[data-i="1"]')
+            bad = p.evaluate(DOTS_BEHIND_TEXT)
+            check('hovered checklist option: no halftone dots behind text', not bad, '; '.join(bad[:4]))
+        s.close()
+
+
 def main():
     os.makedirs(SHOTS, exist_ok=True)
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
         for fn in [routes_and_layout, focus_contrast, focus_indicators, keyboard, watchlist_demo, dcf_demo,
-                   rail_scroll, dcf_panel_scroll, checklist_demo, live_mode, mobile_extras, kst_dates]:
+                   rail_scroll, dcf_panel_scroll, checklist_demo, live_mode, mobile_extras, kst_dates,
+                   no_dots_behind_text]:
             start = len(results)
             try:
                 fn(browser)
