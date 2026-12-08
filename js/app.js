@@ -407,9 +407,10 @@ function renderCheck() {
     if (!answers.length) { toast('Answer at least one question'); return; }
     await mutate('saveAnswers', { ticker: c.ticker, answers }, `${answers.length} answers saved for ${c.ticker}`);
   };
-  // History: one entry per date + ticker.
-  const groups = {};
-  (data.answers || []).forEach(a => { const k = a.date + '|' + a.ticker; (groups[k] = groups[k] || []).push(a); });
+  // History: one entry per date + ticker. Rows are append-only, so a later answer to the same question replaces the earlier one.
+  const byKey = {};
+  (data.answers || []).forEach(a => { const k = a.date + '|' + a.ticker; (byKey[k] = byKey[k] || {})[a.no] = a; });
+  const groups = Object.fromEntries(Object.entries(byKey).map(([k, byNo]) => [k, Object.values(byNo)]));
   const keys = Object.keys(groups).sort().reverse();
   $('#ck-hist').innerHTML = keys.length ? keys.slice(0, 12).map(k => {
     const [d, t] = k.split('|'); const g = groups[k];
