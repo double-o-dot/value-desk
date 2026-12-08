@@ -487,7 +487,9 @@ def watchlist_demo(browser):
     p.fill('#dlg [name=ticker]', 'be')
     p.fill('#dlg [name=fair]', '300')
     dlg_save(p)
-    toast(p, 'BE saved')
+    toast(p, 'BE')
+    if p.evaluate("document.querySelector('#dlg').open"):
+        p.keyboard.press('Escape')
     open_row(p, 'BE')
     kept = (rows(p)['BE']['name'], p.input_value('#dlg [name=thesis]'))
     check('Add stock with an existing ticker keeps that stock\'s name and thesis', kept[0] == 'Bloom Energy' and kept[1] != '',

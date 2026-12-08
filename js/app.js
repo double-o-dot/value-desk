@@ -139,6 +139,7 @@ function editWatch(ticker) {
     const fd = Object.fromEntries(new FormData(form));
     const t = fd.ticker.trim().toUpperCase();
     if (!t) return;
+    if (isNew && data.watchlist.some(x => x.ticker === t)) { toast(t + ' is already on the list. Open its row to edit it.'); return; }
     const item = { ...fd, ticker: t, symbol: fd.symbol.trim() || t, fair: num(fd.fair), mos: num(fd.mos) / 100 };
     if (await mutate('upsertWatch', { item }, t + ' saved')) dlg.close();
   };
