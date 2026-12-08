@@ -42,7 +42,10 @@ async function refresh(quiet) {
   render();
 }
 
+let saving = false;
 async function mutate(action, payload, msg) {
+  if (saving) return false;
+  saving = true;
   try {
     data = api.normalize(await api.mutate(action, payload));
     if (msg) toast(msg);
@@ -51,6 +54,8 @@ async function mutate(action, payload, msg) {
   } catch (e) {
     toast('Save failed: ' + e.message);
     return false;
+  } finally {
+    saving = false;
   }
 }
 
@@ -493,6 +498,8 @@ function renderSettings() {
     const fd = Object.fromEntries(new FormData(form));
     const url = fd.url.trim(), token = fd.token.trim();
     if (!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(url)) { toast('URL should look like https://script.google.com/macros/s/…/exec'); return; }
+    const submit = $('.btn.primary', form);
+    submit.disabled = true;
     try {
       toast('Testing…');
       await api.testConnection(url, token);
@@ -501,6 +508,7 @@ function renderSettings() {
       toast('Connected to the sheet');
       location.hash = '#watch';
     } catch (err) { toast('Connection failed: ' + err.message); }
+    finally { submit.disabled = false; }
   };
   // Random 48-character token made in this browser; copied so it can be pasted into Script Properties.
   $('[data-act=gen]').onclick = async () => {
