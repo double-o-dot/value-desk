@@ -884,13 +884,32 @@ def no_dots_behind_text(browser):
         s.close()
 
 
+def hover_rules(browser):
+    # Stylesheet lint: every :hover rule uses the highlighter (--hl) and never a halftone pattern.
+    s = Session(browser, 'hover rules')
+    p = s.page
+    s.go('watch')
+    rules = p.evaluate("""() => [...document.styleSheets].flatMap(sh => { try { return [...sh.cssRules] } catch { return [] } })
+        .flatMap(r => r.cssRules && r.cssRules.length ? [...r.cssRules] : [r]).filter(r => r.selectorText && r.selectorText.includes(':hover'))
+        .map(r => r.cssText)""")
+    check('hover lint found the stylesheet hover rules', len(rules) >= 4, f'{len(rules)} rules')
+    dotted = [r.split('{')[0].strip() for r in rules if 'radial-gradient' in r or '--dots' in r]
+    check('no :hover rule draws halftone dots', not dotted, '; '.join(dotted))
+    no_hl = [r.split('{')[0].strip() for r in rules if 'var(--hl)' not in r]
+    check('every :hover rule uses the highlighter band', not no_hl, '; '.join(no_hl))
+    p.hover('.rail a[data-route=dcf]')
+    bg = p.eval_on_selector('.rail a[data-route=dcf]', 'e => getComputedStyle(e).backgroundColor')
+    check('hovered sidebar icon gets the highlighter band', bg == 'rgb(255, 243, 176)', bg)
+    s.close()
+
+
 def main():
     os.makedirs(SHOTS, exist_ok=True)
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
         for fn in [routes_and_layout, focus_contrast, focus_indicators, keyboard, watchlist_demo, dcf_demo,
                    rail_scroll, dcf_panel_scroll, checklist_demo, live_mode, mobile_extras, kst_dates,
-                   no_dots_behind_text]:
+                   no_dots_behind_text, hover_rules]:
             start = len(results)
             try:
                 fn(browser)
