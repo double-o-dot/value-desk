@@ -1,5 +1,6 @@
 import * as api from './api.js';
 import { DEFAULTS, SCENARIOS, prep, implied, fwd } from './dcf.js';
+import { ART } from './art.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -22,9 +23,9 @@ function toast(msg) {
   toast.t = setTimeout(() => t.classList.remove('show'), 2400);
 }
 
-function head(title, desc, actions = '') {
+function head(title, desc, actions = '', art = '') {
   const live = api.isLive();
-  return `<div class="head"><div><h1>${title}</h1><p>${desc}</p></div>
+  return `<div class="head"><div class="title"><div><h1>${title}</h1><p>${desc}</p></div>${ART[art] || ''}</div>
     <div class="actions">${actions}<span class="badge ${live ? 'live' : ''}" title="${live ? 'Reading and writing the Google Sheet' : 'Sample data kept in this browser. Connect the sheet in Settings.'}">${live ? 'Live sheet' : 'Demo data'}</span>
     <button class="btn sm" data-act="refresh" title="Reload from the sheet">Refresh</button></div></div>`;
 }
@@ -55,7 +56,7 @@ async function mutate(action, payload, msg) {
 
 /* ---------------- Watchlist ---------------- */
 
-function statusClass(s) { return s === '매수 구간' ? 'good' : s === '근접' ? 'warn' : ''; }
+function statusClass(s) { return s === '매수 구간' ? 'solid' : s === '근접' ? 'dots' : ''; }
 
 function gauge(w) {
   const p = num(w.price), b = num(w.buy), f = num(w.fair);
@@ -64,7 +65,7 @@ function gauge(w) {
   const x = v => ((v - lo) / (hi - lo) * 100).toFixed(1) + '%';
   return `<div class="gauge" title="Buy ${money(b)} · Fair ${money(f)} · Price ${money(p)}">
     <div class="track"></div><div class="zone" style="left:0;width:${x(b)}"></div>
-    <div class="tick buy" style="left:${x(b)}"></div><div class="tick" style="left:${x(f)}"></div>
+    <div class="tick" style="left:${x(b)}"></div><div class="tick fair" style="left:${x(f)}"></div>
     <div class="dot" style="left:${x(p)}"></div></div>`;
 }
 
@@ -73,11 +74,11 @@ function renderWatch() {
   const cnt = s => ws.filter(w => w.status === s).length;
   const rows = ws.map(w => {
     const g = num(w.gap);
-    const cls = !isFinite(g) ? 'muted' : g <= 0 ? 'good' : g <= 0.1 ? 'warn' : 'muted';
+    const cls = !isFinite(g) ? 'muted' : g <= 0 ? 'solid' : g <= 0.1 ? '' : 'muted';
     return `<tr class="click" data-t="${esc(w.ticker)}">
       <td class="tk">${esc(w.ticker)}<small>${esc(w.name)}</small></td>
       <td class="n">${money(w.price)}</td>
-      <td class="n">${money(w.fair)}</td>
+      <td class="n hide-sm">${money(w.fair)}</td>
       <td class="n hide-sm">${pct(w.mos, 0)}</td>
       <td class="n">${money(w.buy)}</td>
       <td class="hide-sm">${gauge(w)}</td>
@@ -85,19 +86,19 @@ function renderWatch() {
       <td>${w.status ? `<span class="chip ${statusClass(w.status)}">${esc(w.status)}</span>` : ''}</td>
       <td class="hide-sm muted">${esc(w.updated)}</td></tr>`;
   }).join('');
-  view.innerHTML = head('Watchlist', 'Fair value, margin of safety and buy price for each stock you follow.', '<button class="btn primary sm" data-act="add">Add stock</button>') + `
+  view.innerHTML = head('Watchlist', 'Fair value, margin of safety and buy price for each stock you follow.', '<button class="btn primary sm" data-act="add">Add stock</button>', 'watch') + `
     <div class="tiles">
       <div class="card tile"><span>Tracked</span><b>${ws.length}</b></div>
-      <div class="card tile good"><span>In buy zone</span><b>${cnt('매수 구간')}</b><small>price ≤ buy price</small></div>
-      <div class="card tile warn"><span>Within 10%</span><b>${cnt('근접')}</b></div>
+      <div class="card tile ${cnt('매수 구간') ? 'solid' : ''}"><span>In buy zone</span><b>${cnt('매수 구간')}</b><small>price ≤ buy</small></div>
+      <div class="card tile"><span>Within 10%</span><b>${cnt('근접')}</b></div>
       <div class="card tile"><span>Waiting</span><b>${cnt('대기')}</b></div>
     </div>
     <div class="card"><div class="tbl-wrap"><table>
-      <thead><tr><th>Stock</th><th class="n">Price</th><th class="n">Fair value</th><th class="n hide-sm">MoS</th><th class="n">Buy price</th>
+      <thead><tr><th>Stock</th><th class="n">Price</th><th class="n hide-sm">Fair value</th><th class="n hide-sm">MoS</th><th class="n">Buy price</th>
       <th class="hide-sm">Price vs buy · fair</th><th class="n">Distance</th><th>Status</th><th class="hide-sm">Updated</th></tr></thead>
-      <tbody>${rows || '<tr><td colspan="9" class="empty">No stocks yet. Add one, or send a fair value from the DCF screen.</td></tr>'}</tbody>
+      <tbody>${rows || `<tr><td colspan="9" class="empty">${ART.empty}No stocks yet. Add one, or send a fair value from the DCF screen.</td></tr>`}</tbody>
     </table></div></div>
-    <p class="muted mt" style="font-size:12.5px">Buy price = fair value × (1 − margin of safety). Prices come from GOOGLEFINANCE in the sheet and can lag by up to 20 minutes. The green tick is the buy price, the grey tick is fair value, the dot is today's price.</p>`;
+    <p class="foot">Buy price = fair value × (1 − margin of safety). Prices come from GOOGLEFINANCE and can lag up to 20 minutes. Gauge: dotted zone = buy zone, solid tick = buy price, dashed tick = fair value, dot = today.</p>`;
   $$('tr.click', view).forEach(tr => tr.onclick = () => editWatch(tr.dataset.t));
 }
 
@@ -113,7 +114,7 @@ function editWatch(ticker) {
         <label class="f">Price code<input name="symbol" value="${esc(w.symbol)}" placeholder="NASDAQ:ADBE"></label>
       </div>
       <div class="grid2">
-        <label class="f">Fair value ($)<input name="fair" type="number" step="0.01" value="${esc(w.fair)}"></label>
+        <label class="f">Fair value ($)<input name="fair" type="number" step="0.01" value="${esc(w.fair)}" ${isNew ? '' : 'autofocus'}></label>
         <label class="f">Required margin of safety (%)<input name="mos" type="number" step="1" min="0" max="90" value="${isFinite(num(w.mos)) ? Math.round(num(w.mos) * 100) : 30}"></label>
       </div>
       <label class="f">Key assumptions<input name="assumptions" value="${esc(w.assumptions)}" placeholder="매출 10%, 순이익률 20%, P/FCF 18, 할인율 10%"></label>
@@ -190,7 +191,7 @@ function renderDcf() {
   const st = dcfStore.get();
   const v = st.byTicker[st.current] || { ...DEFAULTS };
   view.innerHTML = head('DCF', 'Read the growth priced in today, then value the stock on your own growth view.',
-    `<button class="btn primary sm" data-act="send">Send fair value to Watchlist</button>`) + `
+    `<button class="btn primary sm" data-act="send">Send fair value to Watchlist</button>`, 'dcf') + `
     <div class="dcf">
       <form class="card pad inputs" autocomplete="off">
         <datalist id="tickers">${data.watchlist.map(w => `<option value="${esc(w.ticker)}">`).join('')}${Object.keys(st.byTicker).map(t => `<option value="${esc(t)}">`).join('')}</datalist>
@@ -244,8 +245,8 @@ function drawDcf(v) {
   const missing = need.filter(k => !isFinite(num(v[k])));
   if (missing.length || num(v.rev0) <= 0 || num(v.shares) <= 0) {
     lastDcf.v = null;
-    out.innerHTML = `<div class="card empty">Fill in price, shares, TTM revenue, net income and free cash flow.<br>
-      <span style="font-size:12.5px">Free source: stockanalysis.com → Financials (TTM). Cash flow: operating cash flow − capex.</span></div>`;
+    out.innerHTML = `<div class="card empty">${ART.empty}Fill in price, shares, TTM revenue, net income and free cash flow.<br>
+      <span class="muted" style="font-size:15px">Free source: stockanalysis.com → Financials (TTM). Free cash flow = operating cash flow − capex.</span></div>`;
     return;
   }
   const i = { ...v, price: num(v.price), dil: num(v.dil) || 0, cash: num(v.cash) || 0 };
@@ -286,7 +287,7 @@ function drawDcf(v) {
     </div>
     <div class="card"><h2>What the price assumes</h2><p class="explain" style="padding-top:6px">${sentence}</p>
       <div class="chart" style="padding:0 8px">${chart(p, imp, mine)}</div>
-      <div class="legend"><span><i style="background:var(--faint)"></i>Priced in</span><span><i style="background:var(--navy)"></i>My growth (${esc(v.myG)}%)</span><span>Revenue, $B</span></div>
+      <div class="legend"><span><i class="dash"></i>Priced in</span><span><i></i>My growth (${esc(v.myG)}%)</span><span>Revenue, $B</span></div>
     </div>
     <div class="card"><h2>Scenarios</h2><p class="sub">Edit growth, margin and multiple for each case. Discount rate ${esc(v.r)}%.</p>
       <div class="tbl-wrap pad"><table class="scen"><thead><tr><th>Case</th><th class="n">Growth %</th><th class="n">Net margin %</th><th class="n">Multiple</th><th class="n">Fair value</th><th class="n">Price vs fair</th><th class="n">Buy price</th></tr></thead>
@@ -298,7 +299,7 @@ function drawDcf(v) {
         <td class="n">${s.res ? pct(p.price / s.res.v - 1, 1, true) : '–'}</td>
         <td class="n">${s.res ? money(s.res.v * (1 - mos)) : '–'}</td></tr>`).join('')}</tbody></table></div></div>
     <div class="card"><h2>Sensitivity: fair value by growth and discount rate</h2>
-      <p class="sub">Green: margin of safety met at today's price. Amber: above price but inside the margin. Outlined: your current inputs.</p>
+      <p class="sub">Solid: margin of safety met at today's price. Dashed: above today's price but inside the margin. Boxed: your current inputs.</p>
       <div class="tbl-wrap pad">${sens}</div></div>`;
 
   $$('.scen input', out).forEach(inp => inp.onchange = () => {
@@ -313,8 +314,8 @@ function chart(p, imp, mine) {
   const W = 640, H = 200, L = 44, R = 12, T = 12, B = 24;
   const series = [];
   const toSeries = s => [p.rps * p.shares, ...s.rows.map((r, t) => r.rev * p.shares * (1 + p.D) ** (t + 1))].map(x => x / 1000);
-  if (imp) series.push({ pts: toSeries(imp.s), c: 'var(--faint)' });
-  if (mine) series.push({ pts: toSeries(mine.s), c: 'var(--navy)' });
+  if (imp) series.push({ pts: toSeries(imp.s), dash: true });
+  if (mine) series.push({ pts: toSeries(mine.s), area: true });
   if (!series.length) return '';
   const max = Math.max(...series.flatMap(s => s.pts)) * 1.08;
   const xs = t => L + (W - L - R) * t / p.N, ys = v => T + (H - T - B) * (1 - v / max);
@@ -322,7 +323,10 @@ function chart(p, imp, mine) {
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Revenue path">
     ${ticks.map(v => `<line class="ax" x1="${L}" x2="${W - R}" y1="${ys(v)}" y2="${ys(v)}"/><text x="${L - 6}" y="${ys(v) + 4}" text-anchor="end">${v === 0 ? '0' : v >= 10 ? v.toFixed(0) : v.toFixed(1)}</text>`).join('')}
     ${Array.from({ length: p.N + 1 }, (_, t) => (t % (p.N > 10 ? 2 : 1) === 0 ? `<text x="${xs(t)}" y="${H - 6}" text-anchor="middle">${t === 0 ? 'Now' : 'Y' + t}</text>` : '')).join('')}
-    ${series.map(s => `<polyline fill="none" stroke="${s.c}" stroke-width="2.2" stroke-linejoin="round" points="${s.pts.map((v, t) => xs(t) + ',' + ys(v)).join(' ')}"/>`).join('')}
+    ${series.filter(s => s.area).map(s => `<polygon fill="url(#dots)" opacity=".55" points="${xs(0)},${ys(0)} ${s.pts.map((v, t) => xs(t) + ',' + ys(v)).join(' ')} ${xs(p.N)},${ys(0)}"/>`).join('')}
+    <line x1="${L}" x2="${W - R}" y1="${ys(0)}" y2="${ys(0)}" stroke="var(--ink)" stroke-width="2"/>
+    ${series.map(s => `<polyline fill="none" stroke="var(--ink)" stroke-width="${s.dash ? 2.4 : 3.2}" ${s.dash ? 'stroke-dasharray="7 6"' : ''} stroke-linecap="round" stroke-linejoin="round" points="${s.pts.map((v, t) => xs(t) + ',' + ys(v)).join(' ')}"/>`).join('')}
+    ${series.map(s => `<circle cx="${xs(p.N)}" cy="${ys(s.pts[p.N])}" r="${s.dash ? 4 : 5.5}" fill="${s.dash ? 'var(--paper-2)' : 'var(--ink)'}" stroke="var(--ink)" stroke-width="2.4"/>`).join('')}
   </svg>`;
 }
 
@@ -348,9 +352,9 @@ function renderCheck() {
   const qs = data.questions;
   const areas = [...new Set(qs.map(q => q.area))];
   view.innerHTML = head('Checklist', 'Answer 23 questions before you buy. Left options are negative, right are positive.',
-    '<button class="btn sm" data-act="clear">Clear</button><button class="btn primary sm" data-act="save">Save answers</button>') + `
+    '<button class="btn sm" data-act="clear">Clear</button><button class="btn primary sm" data-act="save">Save answers</button>', 'check') + `
     <div class="check-layout">
-      <div class="card">${areas.map(a => `<div><h2 class="section-title" style="padding-bottom:4px">${esc(a)}</h2>${qs.filter(q => q.area === a).map(q => {
+      <div class="card">${areas.map(a => `<div><h2 class="section-title" style="padding-bottom:2px">${esc(a)}</h2>${qs.filter(q => q.area === a).map(q => {
         const cur = ck.a[q.no] || {};
         return `<div class="q" data-no="${q.no}">
           <div class="qt"><span class="no">${q.no}</span><span>${esc(q.text)}</span></div>
@@ -364,7 +368,7 @@ function renderCheck() {
         <div class="card pad"><label class="f">Stock<input id="ck-ticker" list="ck-tickers" value="${esc(ck.ticker)}" placeholder="Ticker"></label>
           <datalist id="ck-tickers">${data.watchlist.map(w => `<option value="${esc(w.ticker)}">${esc(w.name)}</option>`).join('')}</datalist>
           <div class="mt" id="ck-score"></div></div>
-        <div class="card pad"><div style="font-weight:650;margin-bottom:6px">Saved checks</div><ul class="hist" id="ck-hist"></ul></div>
+        <div class="card pad"><div style="font-weight:700;font-size:22px;margin-bottom:4px">Saved checks</div><ul class="hist" id="ck-hist"></ul></div>
       </div>
     </div>`;
   const upd = () => {
@@ -372,11 +376,11 @@ function renderCheck() {
     const answered = qs.filter(q => c.a[q.no] && Number.isInteger(c.a[q.no].answer));
     const sc = list => (list.length ? list.reduce((s, q) => s + qScore(q, c.a[q.no].answer), 0) / list.length : NaN);
     const total = sc(answered);
-    $('#ck-score').innerHTML = `<div class="muted" style="font-size:12.5px">Score · ${answered.length}/${qs.length} answered</div>
-      <div class="score-big">${isFinite(total) ? Math.round(total * 100) : '–'}<span class="muted" style="font-size:15px;font-weight:500"> / 100</span></div>
+    $('#ck-score').innerHTML = `<div class="muted">Score · ${answered.length}/${qs.length} answered</div>
+      <div class="score-big">${isFinite(total) ? Math.round(total * 100) : '–'}<small> / 100</small></div>
       <div class="mt">${areas.map(a => { const l = answered.filter(q => q.area === a); const s = sc(l);
         return `<div class="area-row"><span>${esc(a)}</span><div class="bar"><i style="width:${isFinite(s) ? s * 100 : 0}%"></i></div><span class="muted" style="text-align:right">${isFinite(s) ? Math.round(s * 100) : '–'}</span></div>`; }).join('')}</div>
-      <p class="muted" style="font-size:12px;margin:10px 0 0">The score only summarises your answers. It is not a buy signal.</p>`;
+      <p class="muted" style="font-size:15px;margin:10px 0 0">The score only summarises your answers. It is not a buy signal.</p>`;
   };
   $$('.q', view).forEach(el => {
     const no = Number(el.dataset.no);
@@ -436,14 +440,14 @@ function renderTools() {
   const f = toolFilter;
   const shown = ts.filter(t => f === 'all' || t.need === f);
   const stages = [...new Set(shown.map(t => t.stage))];
-  const needCls = n => (n === '필수' ? 'navy' : n === '판단 중' ? 'warn' : '');
-  const diffCls = d => (d === '대체 완료' ? 'good' : d === '어려움' ? 'bad' : d === '보통' ? 'warn' : '');
-  view.innerHTML = head('Tool map', 'Each Valley feature, whether you need it, and the free tool that replaces it.') + `
+  const needCls = n => (n === '필수' ? 'solid' : n === '판단 중' ? 'dash' : '');
+  const diffCls = d => (d === '어려움' ? 'dots' : d === '대체 완료' ? 'dash' : '');
+  view.innerHTML = head('Tool map', 'Each Valley feature, whether you need it, and the free tool that replaces it.', '', 'tools') + `
     <div class="tiles">
       <div class="card tile"><span>Must-have features</span><b>${c(t => t.need === '필수')}</b></div>
-      <div class="card tile"><span>Must-have, hard to replace</span><b style="color:var(--bad)">${c(t => t.need === '필수' && t.difficulty === '어려움')}</b></div>
-      <div class="card tile good"><span>Replaced by this app</span><b>${c(t => t.difficulty === '대체 완료')}</b></div>
-      <div class="card tile warn"><span>Still deciding</span><b>${c(t => t.need === '판단 중')}</b></div>
+      <div class="card tile"><span>Must-have, hard to replace</span><b>${c(t => t.need === '필수' && t.difficulty === '어려움')}</b></div>
+      <div class="card tile solid"><span>Replaced by this app</span><b>${c(t => t.difficulty === '대체 완료')}</b></div>
+      <div class="card tile"><span>Still deciding</span><b>${c(t => t.need === '판단 중')}</b></div>
     </div>
     <div class="filters">${[['all', 'All'], ['필수', '필수'], ['선택', '선택'], ['불필요', '불필요'], ['판단 중', '판단 중']].map(([k, l]) =>
       `<button class="btn sm ${f === k ? 'primary' : ''}" data-f="${esc(k)}">${l}</button>`).join('')}</div>
@@ -451,10 +455,10 @@ function renderTools() {
       <div class="tool ${t.need === '필수' && t.difficulty === '어려움' ? 'hot' : ''}">
         <div class="fn">${esc(t.feature)}<small>${esc(t.does)}</small></div>
         <div class="alt">${esc(t.alt)}${t.memo ? `<small>${esc(t.memo)}</small>` : ''}</div>
-        <div><span class="chip ${needCls(t.need)}">${esc(t.need)}</span> <span class="chip ${diffCls(t.difficulty)}">${esc(t.difficulty)}</span></div>
+        <div><span class="chip ${needCls(t.need)}">${esc(t.need)}</span> <span class="chip ${diffCls(t.difficulty)}">${t.difficulty === '대체 완료' ? '✓ ' : ''}${esc(t.difficulty)}</span></div>
         <div class="lk">${t.url ? `<a href="${esc(t.url)}"${t.url.startsWith('#') ? '' : ' target="_blank" rel="noopener"'}>${esc(t.linkLabel || 'Open')}</a>` : ''}</div>
       </div>`).join('')}</div></div>`).join('')}
-    <p class="muted" style="font-size:12.5px">Red edge: must-have and hard to replace. Edit need and difficulty in the sheet's 「Valley 기능 대체」 tab.</p>`;
+    <p class="foot">Dotted rows marked ! are must-have and hard to replace. Edit need and difficulty in the sheet's 「Valley 기능 대체」 tab.</p>`;
   $$('[data-f]', view).forEach(b => b.onclick = () => { toolFilter = b.dataset.f; renderTools(); });
 }
 
@@ -462,7 +466,7 @@ function renderTools() {
 
 function renderSettings() {
   const s = api.settings.get();
-  view.innerHTML = head('Settings', 'Connect the app to your Google Sheet through an Apps Script web app.') + `
+  view.innerHTML = head('Settings', 'Connect the app to your Google Sheet through an Apps Script web app.', '', 'settings') + `
     <div class="card pad" style="max-width:640px">
       <form id="set-form" class="body" style="display:grid;gap:12px" autocomplete="off">
         <label class="f">Apps Script web app URL<input name="url" value="${esc(s.url)}" placeholder="https://script.google.com/macros/s/…/exec"></label>
