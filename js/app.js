@@ -156,9 +156,10 @@ const dcfStore = {
 function openDcf(ticker) {
   const st = dcfStore.get();
   const w = data.watchlist.find(x => x.ticker === ticker);
-  const cur = st.byTicker[ticker] || { ...DEFAULTS, ticker, price: '', shares: '', rev0: '', ni0: '', fcf0: '', cash: 0 };
+  const saved = st.byTicker[ticker];
+  const cur = saved || { ...DEFAULTS, ticker, price: '', shares: '', rev0: '', ni0: '', fcf0: '', cash: 0 };
   if (w && isFinite(num(w.price))) cur.price = num(w.price);
-  if (w && isFinite(num(w.mos))) cur.mos = Math.round(num(w.mos) * 100);
+  if (!saved && w && isFinite(num(w.mos))) cur.mos = Math.round(num(w.mos) * 100);
   st.byTicker[ticker] = cur;
   st.current = ticker;
   dcfStore.set(st);

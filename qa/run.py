@@ -551,8 +551,9 @@ def dcf_demo(browser):
     zz_fair = kpis(p)[2]
     dcf_switch(p, 'BE')
     be = {n: dcf_val(p, n) for n in ['mN', 'mult', 'mos', 'price']}
-    check('DCF ticker switch keeps BE inputs (margin, multiple, MoS)', (be['mN'], be['mult'], be['mos']) == ('20', '30', '40'),
-          f'typed mN=20 mult=30 mos=40 price=210, back on BE: {be}')
+    check('DCF ticker switch keeps BE inputs (margin, multiple, MoS) and takes the watchlist price',
+          (be['mN'], be['mult'], be['mos'], be['price']) == ('20', '30', '40', wprice.lstrip('$')),
+          f'typed mN=20 mult=30 mos=40 price=210, watchlist price {wprice}, back on BE: {be}')
     dcf_switch(p, 'ZZQ')
     zz = {n: dcf_val(p, n) for n in ['price', 'shares', 'rev0', 'mos']}
     check('DCF ticker switch keeps a non-watchlist ticker\'s inputs', blank and zz == {'price': '50', 'shares': '100', 'rev0': '1000', 'mos': '20'} and kpis(p)[2] == zz_fair,
