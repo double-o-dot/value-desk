@@ -76,7 +76,7 @@ function renderWatch() {
     const g = num(w.gap);
     const cls = !isFinite(g) ? 'muted' : g <= 0 ? 'solid' : g <= 0.1 ? '' : 'muted';
     return `<tr class="click" data-t="${esc(w.ticker)}">
-      <td class="tk">${esc(w.ticker)}<small>${esc(w.name)}</small></td>
+      <td class="tk"><button type="button">${esc(w.ticker)}<small>${esc(w.name)}</small></button></td>
       <td class="n">${money(w.price)}</td>
       <td class="n hide-sm">${money(w.fair)}</td>
       <td class="n hide-sm">${pct(w.mos, 0)}</td>
@@ -413,7 +413,7 @@ function renderCheck() {
   $('#ck-hist').innerHTML = keys.length ? keys.slice(0, 12).map(k => {
     const [d, t] = k.split('|'); const g = groups[k];
     const s = g.reduce((x, a) => x + (Number(a.score) || 0), 0) / g.length;
-    return `<li data-k="${esc(k)}"><span><b>${esc(t)}</b> <span class="muted">${esc(d)}</span></span><span>${Math.round(s * 100)} · ${g.length}q</span></li>`;
+    return `<li data-k="${esc(k)}"><button type="button"><span><b>${esc(t)}</b> <span class="muted">${esc(d)}</span></span><span>${Math.round(s * 100)} · ${g.length}q</span></button></li>`;
   }).join('') : '<li class="muted" style="cursor:default">None yet</li>';
   $$('#ck-hist li[data-k]').forEach(li => li.onclick = () => {
     const g = groups[li.dataset.k];

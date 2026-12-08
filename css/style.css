@@ -97,6 +97,7 @@ tbody tr.click { cursor: pointer; }
 tbody tr.click:hover td { background-image: var(--dots-lite); background-size: 6px 6px; }
 .tk { font-weight: 700; font-size: 20px; line-height: 1.05; }
 .tk small { display: block; font-weight: 400; color: var(--ink-2); font-size: 16px; }
+.tk button { display: block; font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
 
 /* Chips: solid = buy zone / must-have, dots = close, dashed = still deciding, outline = waiting */
 .chip { display: inline-block; font-size: 17px; font-weight: 700; padding: 0 10px 1px; border-radius: 999px; border: 1.8px solid var(--ink); white-space: nowrap; background: var(--paper-2); }
@@ -196,7 +197,8 @@ input[readonly] { border-bottom-style: dashed; color: var(--ink-2); }
 .hist { list-style: none; margin: 0; padding: 0; }
 .hist li { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1.5px dashed var(--rule); font-size: 17px; cursor: pointer; }
 .hist li:last-child { border-bottom: 0; }
-.hist li:hover { text-decoration: underline; }
+.hist button { flex: 1; display: flex; justify-content: space-between; font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
+.hist button:hover { text-decoration: underline; }
 .hist li span:last-child { font-family: var(--mono); font-size: 14px; }
 
 /* Tool map */
