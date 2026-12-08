@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Value Desk</title>
+  <meta name="description" content="Watchlist buy prices, reverse DCF, pre-buy checklist and a free-tool map, backed by a Google Sheet.">
+  <meta name="theme-color" content="#1E3763">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <aside class="rail" aria-label="Main">
+    <a class="logo" href="#watch" aria-label="Value Desk home"><img src="icons/icon.svg" alt=""></a>
+    <nav>
+      <a href="#watch" data-route="watch" title="Watchlist" aria-label="Watchlist">
+        <svg viewBox="0 0 24 24"><path d="M4 19h16M6 16V9m6 7V5m6 11v-4"/></svg>
+      </a>
+      <a href="#dcf" data-route="dcf" title="DCF" aria-label="DCF">
+        <svg viewBox="0 0 24 24"><path d="M4 18c3-1 5-6 8-8s5-2 8-6M4 6h4M4 10h2"/><circle cx="17" cy="17" r="3"/></svg>
+      </a>
+      <a href="#check" data-route="check" title="Checklist" aria-label="Checklist">
+        <svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>
+      </a>
+      <a href="#tools" data-route="tools" title="Tool map" aria-label="Tool map">
+        <svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/><path d="M8 6h8M6 8v8M18 8v8M8 18h8"/></svg>
+      </a>
+    </nav>
+    <a class="settings" href="#settings" data-route="settings" title="Settings" aria-label="Settings">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M4.9 4.9l2.1 2.1m10 10 2.1 2.1M4.9 19.1 7 17m10-10 2.1-2.1"/></svg>
+    </a>
+  </aside>
+  <main id="view" tabindex="-1"></main>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <dialog id="dlg"></dialog>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
