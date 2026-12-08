@@ -262,4 +262,5 @@ code { font-family: var(--mono); font-size: 13px; border: 1.5px solid var(--ink)
   .tool { grid-template-columns: 1fr; gap: 6px; }
   .hide-sm { display: none; }
   .grid3 { grid-template-columns: 1fr 1fr; }
+  input[type=number], .q .memo input { font-size: 16px; }
 }
