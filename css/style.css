@@ -128,6 +128,7 @@ input, select, textarea {
   border-radius: 0; padding: 4px 2px 3px; width: 100%;
 }
 input[type=number] { font-size: 15px; }
+::placeholder { color: #716c60; } /* 4.6:1 or more on the paper and on the #fff3b0 focus band */
 textarea { border: 2px solid var(--ink); border-radius: 10px 14px 9px 13px; padding: 6px 9px; resize: vertical; min-height: 64px; background: var(--paper); }
 /* Focus: a pale highlighter band under the text plus a thicker rule, so typed text stays readable */
 input:not([type=checkbox]):focus, select:focus, textarea:focus { outline: none; background: #fff3b0; border-bottom-width: 3px; padding-bottom: 2px; }
